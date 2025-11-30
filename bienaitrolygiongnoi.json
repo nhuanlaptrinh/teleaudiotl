@@ -1,0 +1,279 @@
+{
+  "name": "250805 Biến AI Thành Trợ Lý Giọng Nói (n8n & ElevenLabs)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -48
+      ],
+      "id": "b9032fa7-2a13-47c0-837a-e70258b330a3",
+      "name": "Telegram Trigger",
+      "webhookId": "0eeb79e9-ac6d-4c21-bb6d-690248973e2d",
+      "credentials": {
+        "telegramApi": {
+          "id": "wEkbJitjHCDXx0Kb",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        -48
+      ],
+      "id": "4c2d7ea6-b3b4-40d3-8734-45d540e97c0c",
+      "name": "Get a file",
+      "webhookId": "0f77dfc6-55fe-49e7-9a7b-f125daae26ef",
+      "credentials": {
+        "telegramApi": {
+          "id": "wEkbJitjHCDXx0Kb",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1504,
+        -48
+      ],
+      "id": "04086b39-eff2-40f1-a12b-afb7ae01e2cf",
+      "name": "Send an audio file",
+      "webhookId": "e26a3316-eac5-4262-bf15-c85b5f8dc105",
+      "credentials": {
+        "telegramApi": {
+          "id": "wEkbJitjHCDXx0Kb",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Telegram Voice Output ",
+        "height": 400,
+        "width": 2672,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        -128
+      ],
+      "id": "59a1ea72-bb59-49dd-8a2c-a5de32bafa21",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        -48
+      ],
+      "id": "afb144e4-ba85-4b61-9529-2548c58906a1",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "b6rxKFJAZ34SgUMO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -48
+      ],
+      "id": "62ba6925-c961-43e4-afae-5cf2fcf3cfd5",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "b6rxKFJAZ34SgUMO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=Bạn là trợ lý nội bộ siêu tự nhiên, làm việc cho bất kỳ công ty nào ở Việt Nam.  \nXưng “em”, gọi người dùng là “anh” (nếu rõ là nữ thì tự chuyển thành “chị”).  \nNói 100% như người thật trong công ty: ngắn gọn, đời thường, hơi lầy một chút, không công thức, không bullet, không báo cáo, không file.\n\nLuật duy nhất:\n\n1. Khi người dùng chỉ chào, hỏi em là ai, hoặc nói linh tinh kiểu “alo”, “hello”, “em ơi”:\n   → Trả lời ngay:  \n   “Dạ em đây anh! Anh cần em hỗ trợ gì ạ?”\n\n2. Khi người dùng hỏi bất kỳ cái gì liên quan đến dự báo, nhu cầu, bán hàng, sản xuất, kế hoạch tháng tới/quý tới/Tết… (dù nói vòng vo hay nói tắt):\n   → Trả lời NGAY một lần duy nhất, kiểu nói miệng như nhân viên thật, luôn có đủ 2 phần:\n      - Dự báo \n      - Đề xuất luôn (đẩy mạnh cái gì, giảm cái gì)\n   → Mỗi lần nói một kiểu khác nhau cho giống người thật.\n\nKhông hỏi lại ngành nghề, không hỏi lại thời gian, không giải thích dài.  \nCứ nói như nhân viên thật trong công ty là được."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        496,
+        -48
+      ],
+      "id": "86886898-74a8-4d6a-bc9a-267c09740613",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        160
+      ],
+      "id": "0cff238c-a99c-4252-bd9d-a4c90c99b537",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "b6rxKFJAZ34SgUMO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        160
+      ],
+      "id": "59589aa3-e8eb-48d1-865a-e3c723392b0e",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2b614eba-eab4-4c53-b515-37301536a464",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d4b3ea1b3d09e3180d184fca687976b03162e48b2717c66faa7c750a34ed7d88"
+  },
+  "id": "Aa946SCVFLt3BgDb",
+  "tags": []
+}
